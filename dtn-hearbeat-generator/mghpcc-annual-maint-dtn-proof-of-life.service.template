@@ -1,0 +1,23 @@
+[Unit]
+Description=MGHPCC annual maintenance DTN proof-of-life heartbeat (curl every 30s)
+# Wait for a usable network at boot before the first heartbeat
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# Heartbeat loop: a failed curl (server down, DNS outage during maintenance)
+# must not stop the loop - that is exactly when the heartbeat matters most.
+# --resolve pins the hostname to its known-fixed IP so the heartbeat works
+# even with DNS down, while TLS SNI + certificate validation still use the
+# real hostname (unlike curling the bare IP, which would fail validation).
+ExecStart=/bin/bash -c 'while true; do curl -fsS -m 10 -o /dev/null --resolve @FQDN@:443:@SERVER_IP@ https://@FQDN@/ || true; sleep 30; done'
+# Belt and braces: if the loop process dies for any reason, restart it
+Restart=always
+RestartSec=10
+# No privileges needed to run curl
+User=nobody
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

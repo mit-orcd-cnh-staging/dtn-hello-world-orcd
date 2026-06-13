@@ -1,0 +1,4 @@
+# Instance-specific settings stay out of version control (committed only on
+# the private instance-settings branch via git add -f).
+local_settings/*
+!local_settings/site.conf.example

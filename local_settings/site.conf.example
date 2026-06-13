@@ -1,0 +1,38 @@
+# Site configuration for the proof-of-life monitoring system.
+#
+# Copy this file to local_settings/site.conf and fill in your values.
+# site.conf is gitignored: it must NEVER be committed to a public repo.
+#
+# The installers look for the config in this order:
+#   1. $SITE_CONF environment variable (explicit path)
+#   2. local_settings/site.conf next to the installer
+#   3. site.conf directly next to the installer (handy when scp'ing a
+#      single installer plus the config to a target machine)
+
+# Subdomain label of the monitoring server (FQDN = $HOST.$DOMAIN)
+HOST="hello-world"
+
+# Parent DNS domain. Only $HOST.$DOMAIN needs an A record pointing at the
+# server; the apex domain is never used.
+DOMAIN="example.org"
+
+# Let's Encrypt registration/expiry contact
+EMAIL="admin@example.org"
+
+# Public IP of the monitoring server. Pinned into the heartbeat client's
+# curl --resolve so heartbeats survive DNS outages. Must be updated (and
+# the client reinstalled) if the server ever moves.
+SERVER_IP="203.0.113.10"
+
+# Public IP of the heartbeat client (the DTN) as seen by the server's
+# nginx. Seeded into /etc/proof-of-life.conf as the first tracked IP.
+DTN_IP="198.51.100.20"
+
+# Web app directory on the server. NOTE: the programs embedded in the
+# installers reference /var/www/flaskapp literally; if you change this,
+# audit the embedded payloads too.
+APP_DIR="/var/www/flaskapp"
+
+# OPTIONAL: admin IP/CIDR added to fail2ban's ignoreip so you cannot ban
+# yourself out of SSH. Leave unset to skip.
+#IGNORE_IP="203.0.113.0/24"
